@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Xếp Hạng Ngũ Giác Công Khai</title>
+    <style>
+        /* Toàn bộ thiết kế theo phong cách Cyberpunk / Dark Gaming cực chất */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #0b0c10;
+            color: #c5a1ff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: block;
+        }
+        h1 {
+            color: #66fcf1;
+            text-align: center;
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.3);
+        }
+        .subtitle {
+            text-align: center;
+            color: #8b9bb4;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        /* Khu vực điều khiển của Admin */
+        .admin-panel {
+            background: #1f2833;
+            border: 1px solid #45f3ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(69, 243, 255, 0.1);
+        }
+        .btn {
+            background: linear-gradient(135deg, #05ce91, #0ea5e9);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(5, 206, 145, 0.3);
+            margin: 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(5, 206, 145, 0.5);
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+        }
+        .btn-active {
+            outline: 2px solid #ffffff;
+            box-shadow: 0 0 15px #ffffff;
+        }
+        
+        /* Cấu trúc Thư mục (Folder) */
+        .folder-block {
+            background: #12131c;
+            border: 1px solid #232433;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .folder-header {
+            border-bottom: 2px solid #1f2833;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .folder-title-input {
+            background: #12131c;
+            border: 1px solid #05ce91;
+            color: #66fcf1;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 6px;
+            width: 350px;
+            font-family: inherit;
+        }
+        .folder-title-display {
+            color: #66fcf1;
+            font-size: 22px;
+            margin: 0;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .btn-add-char {
+            float: right;
+            padding: 6px 15px;
+            font-size: 12px;
+            margin: 0;
+        }
+        .clear { clear: both; }
+
+        /* Danh sách thẻ nhân vật */
+        .character-container {
+            display: table;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 20px;
+        }
+        .character-row {
+            display: table-row;
+        }
+        
+        /* Thẻ nhân vật */
+        .character-card {
+            display: table-cell;
+            background: #1a1b26;
+            border: 1px solid #2f3147;
+            border-radius: 10px;
+            padding: 20px;
+            vertical-align: top;
+            width: 50%;
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.02);
+        }
+        
+        .card-left {
+            display: table-cell;
+            vertical-align: top;
+            padding-right: 10px;
+        }
+        .card-right {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+            width: 270px;
+        }
+
+        .char-name-input {
+            background: #12131c;
+            border: 1px solid #45f3ff;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 6px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .char-name-display {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-left: 4px solid #66fcf1;
+            padding-left: 10px;
+        }
+
+        /* Dòng nhập cấu hình 5 khía cạnh */
+        .aspect-row {
+            margin-bottom: 8px;
+        }
+        .aspect-label-input {
+            background: #12131c;
+            border: 1px solid #2f3147;
+            color: #c5a1ff;
+            padding: 5px 8px;
+            border-radius: 4px;
+            width: 110px;
+            font-size: 13px;
+        }
+        .aspect-grade-select {
+            background: #1f2833;
+            color: #66fcf1;
+            border: 1px solid #2f3147;
+            padding: 5px;
+            border-radius: 4px;
+            font-weight: bold;
+            width: 80px;
+            margin-left: 5px;
+        }
+        
+        /* Text hiển thị chế độ công khai */
+        .aspect-text-display {
+            font-size: 14px;
+            color: #8b9bb4;
+            margin-bottom: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .badge-A { background: rgba(5,206,145,0.2); color: #05ce91; border: 1px solid #05ce91; }
+        .badge-B { background: rgba(14,165,233,0.2); color: #0ea5e9; border: 1px solid #0ea5e9; }
+        .badge-C { background: rgba(234,179,8,0.2); color: #eab308; border: 1px solid #eab308; }
+        .badge-D { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; }
+
+        /* Điều khiển ẩn/hiện dữ liệu */
+        .view-mode-admin .only-public { display: none !important; }
+        .view-mode-public .only-admin { display: none !important; }
+    </style>
+</head>
+<body class="view-mode-public" id="main-body">
+
+    <div class="container">
+        <h1>📊 BẢNG XẾP HẠNG NGŨ GIÁC NĂNG LỰC</h1>
+        <div class="subtitle">Hệ thống đánh giá công khai đa khía cạnh theo mô hình Radar Đa Giác</div>
+
+        <div class="admin-panel">
+            <span style="color:#ffffff; margin-right: 15px; font-weight: bold;">CHẾ ĐỘ XEM:</span>
+            <button class="btn btn-view btn-active" id="btn-public" onclick="setMode('public')">👁️ Giao diện công khai (Public)</button>
+            <button class="btn" style="background: #1f2833; border: 1px solid #45f3ff;" id="btn-admin" onclick="setMode('admin')">⚙️ Quản lý (Admin)</button>
+            <br><br>
+            <button class="btn only-admin" style="background: #1f2833; border: 1px solid #05ce91;" onclick="addFolder()">+ Thêm Thư Mục Mới</button>
+            <!-- Nút xuất bản code cực kỳ tiện lợi -->
+            <button class="btn only-admin" style="background: linear-gradient(135deg, #f59e0b, #ef4444);" onclick="exportHTML()">📥 XUẤT CODE ĐỂ LƯU LÊN GITHUB</button>
+        </div>
+
+        <div id="workspace"></div>
+    </div>
+
+    <script>
+        const ADMIN_PIN = "2013"; 
+        let folderCount = 0;
+        let charCount = 0;
+
+        const angles = [-Math.PI/2, -Math.PI/2 + 2*Math.PI/5, -Math.PI/2 + 4*Math.PI/5, -Math.PI/2 + 6*Math.PI/5, -Math.PI/2 + 8*Math.PI/5];
+        const gradeValues = { 'A': 100, 'B': 75, 'C': 50, 'D': 25 };
+
+        function setMode(mode) {
+            const body = document.getElementById('main-body');
+            const btnAdmin = document.getElementById('btn-admin');
+            const btnPublic = document.getElementById('btn-public');
+
+            if (mode === 'admin') {
+                let password = prompt("Vui lòng nhập mã PIN bảo mật của Admin để chỉnh sửa:");
+                if (password === ADMIN_PIN) {
+                    body.className = "view-mode-admin";
+                    btnAdmin.classList.add('btn-active');
+                    btnPublic.classList.remove('btn-active');
+                } else if (password !== null) {
+                    alert("Sai mã PIN! Quyền truy cập bị từ chối.");
+                }
+            } else {
+                body.className = "view-mode-public";
+                btnPublic.classList.add('btn-active');
+                btnAdmin.classList.remove('btn-active');
+            }
+        }
+
+        function addFolder(customData = null) {
+            folderCount++;
+            const workspace = document.getElementById('workspace');
+            const folderId = `folder-${folderCount}`;
+            
+            const titleValue = customData ? customData.title : `📁 Danh Mục Nhóm #${folderCount}`;
+            
+            const folderHtml = `
+                <div class="folder-block" id="${folderId}">
+                    <div class="folder-header">
+                        <div class="only-admin" style="display: inline-block;">
+                            <input type="text" class="folder-title-input" id="${folderId}-title-in" value="${titleValue}" oninput="syncFolderTitle('${folderId}')">
+                        </div>
+                        <div class="only-public" style="display: inline-block;">
+                            <h3 class="folder-title-display" id="${folderId}-title-dis">${titleValue}</h3>
+                        </div>
+                        <button class="btn btn-add-char only-admin" onclick="addCharacter('${folderId}')">+ Thêm Người Đăng Ký</button>
+                        <div class="clear"></div>
+                    </div>
+                    <div class="character-container" id="${folderId}-container"></div>
+                </div>
+            `;
+            workspace.insertAdjacentHTML('beforeend', folderHtml);
+
+            if (customData && customData.chars) {
+                customData.chars.forEach(c => addCharacter(folderId, c));
+            } else {
+                addCharacter(folderId);
+            }
+        }
+
+        function syncFolderTitle(folderId) {
+            const inputVal = document.getElementById(`${folderId}-title-in`).value;
+            document.getElementById(`${folderId}-title-dis`).innerText = inputVal;
+        }
+
+        function addCharacter(folderId, customChar = null) {
+            charCount++;
+            const container = document.getElementById(`${folderId}-container`);
+            const charId = `char-${charCount}`;
+
+            let rows = container.getElementsByClassName('character-row');
+            let targetRow;
+            if (rows.length === 0 || rows[rows.length - 1].children.length >= 2) {
+                targetRow = document.createElement('div');
+                targetRow.className = 'character-row';
+                container.appendChild(targetRow);
+            } else {
+                targetRow = rows[rows.length - 1];
+            }
+
+            const name = customChar ? customChar.name : `Thành Viên ${charCount}`;
+            const aspects = customChar ? customChar.aspects : ["Năng Lực", "Kinh Nghiệm", "Đạo Đức", "Sáng Tạo", "Giao Tiếp"];
+            const grades = customChar ? customChar.grades : ["D", "D", "D", "D", "D"];
+
+            const charHtml = `
+                <div class="character-card" id="${charId}">
+                    <div class="card-left">
+                        <div class="only-admin">
+                            <input type="text" class="char-name-input" id="${charId}-name-in" value="${name}" oninput="syncData('${charId}')">
+                        </div>
+                        <div class="only-public">
+                            <div class="char-name-display" id="${charId}-name-dis">${name}</div>
+                        </div>
+
+                        ${[1,2,3,4,5].map(i => `
+                            <div class="aspect-row">
+                                <div class="only-admin">
+                                    <input type="text" class="aspect-label-input" id="${charId}-lbl-${i}" value="${aspects[i-1]}" oninput="updateChart('${charId}')">
+                                    <select class="aspect-grade-select" id="${charId}-grd-${i}" onchange="updateChart('${charId}')">
+                                        <option value="A" ${grades[i-1]==='A'?'selected':''}>Cấp A</option>
+                                        <option value="B" ${grades[i-1]==='B'?'selected':''}>Cấp B</option>
+                                        <option value="C" ${grades[i-1]==='C'?'selected':''}>Cấp C</option>
+                                        <option value="D" ${grades[i-1]==='D'?'selected':''}>Cấp D</option>
+                                    </select>
+                                </div>
+                                <div class="only-public">
+                                    <div class="aspect-text-display">
+                                        <span id="${charId}-lbl-dis-${i}">${aspects[i-1]}</span>: 
+                                        <span id="${charId}-grd-dis-${i}" class="badge badge-${grades[i-1]}">Cấp ${grades[i-1]}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="card-right">
+                        <svg width="260" height="230" viewBox="0 0 260 230" style="background:transparent; overflow: visible;">
+                            <polygon id="${charId}-poly-bg" points="" fill="rgba(255,255,255,0.03)" stroke="#2f3147" stroke-width="1.5"/>
+                            <g id="${charId}-lines"></g>
+                            <polygon id="${charId}-poly-user" points="" fill="rgba(255, 255, 255, 0.45)" stroke="#ffffff" stroke-width="2.5" filter="drop-shadow(0px 0px 6px rgba(255,255,255,0.8))"/>
+                            <g id="${charId}-texts"></g>
+                        </svg>
+                    </div>
+                </div>
+            `;
+            targetRow.insertAdjacentHTML('beforeend', charHtml);
+            updateChart(charId);
+        }
+
+        function syncData(charId) {
+            const inputVal = document.getElementById(`${charId}-name-in`).value;
+            document.getElementById(`${charId}-name-dis`).innerText = inputVal;
+        }
+
+        function updateChart(charId) {
+            const cx = 130, cy = 115; 
+            const maxRadius = 70;     
+            
+            let bgPoints = [];
+            let userPoints = [];
+            let linesHtml = '';
+            let textsHtml = '';
+
+            for (let i = 0; i < 5; i++) {
+                let bx = cx + maxRadius * Math.cos(angles[i]);
+                let by = cy + maxRadius * Math.sin(angles[i]);
+                bgPoints.push(`${bx},${by}`);
+
+                linesHtml += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#2f3147" stroke-width="1" />`;
+
+                let grade = document.getElementById(`${charId}-grd-${i+1}`).value;
+                let currentRadius = maxRadius * (gradeValues[grade] / 100);
+                let ux = cx + currentRadius * Math.cos(angles[i]);
+                let uy = cy + currentRadius * Math.sin(angles[i]);
+                userPoints.push(`${ux},${uy}`);
+
+                let currentLabel = document.getElementById(`${charId}-lbl-${i+1}`).value;
+                document.getElementById(`${charId}-lbl-dis-${i+1}`).innerText = currentLabel;
+                
+                let gradeBadge = document.getElementById(`${charId}-grd-dis-${i+1}`);
+                gradeBadge.innerText = `Cấp ${grade}`;
+                gradeBadge.className = `badge badge-${grade}`;
+
+                let labelDistance = maxRadius + 12;
+                let tx = cx + labelDistance * Math.cos(angles[i]);
+                let ty = cy + labelDistance * Math.sin(angles[i]);
+                
+                let anchor = "middle";
+                if (Math.cos(angles[i]) > 0.1) anchor = "start";
+                else if (Math.cos(angles[i]) < -0.1) anchor = "end";
+
+                textsHtml += `<text x="${tx}" y="${ty + 4}" fill="#8b9bb4" font-size="11" font-weight="bold" text-anchor="${anchor}">${currentLabel}</text>`;
+            }
+
+            document.getElementById(`${charId}-poly-bg`).setAttribute('points', bgPoints.join(' '));
+            document.getElementById(`${charId}-poly-user`).setAttribute('points', userPoints.join(' '));
+            document.getElementById(`${charId}-lines`).innerHTML = linesHtml;
+            document.getElementById(`${charId}-texts`).innerHTML = textsHtml;
+            syncData(charId);
+        }
+
+        // HÀM QUAN TRỌNG: Đọc dữ liệu hiện tại để xuất ra phiên bản code cố định
+        function exportHTML() {
+            let backupData = [];
+            let blocks = document.querySelectorAll('.folder-block');
+            blocks.forEach(b => {
+                let fId = b.id;
+                let fTitle = document.getElementById(`${fId}-title-in`).value;
+                let charCards = b.querySelectorAll('.character-card');
+                let chars = [];
+                charCards.forEach(c => {
+                    let cId = c.id;
+                    let cName = document.getElementById(`${cId}-name-in`).value;
+                    let aspects = [], grades = [];
+                    for(let i=1; i<=5; i++){
+                        aspects.push(document.getElementById(`${cId}-lbl-${i}`).value);
+                        grades.push(document.getElementById(`${cId}-grd-${i}`).value);
+                    }
+                    chars.push({ name: cName, aspects: aspects, grades: grades });
+                });
+                backupData.push({ title: fTitle, chars: chars });
+            });
+
+            let currentScript = document.querySelector('script').innerHTML;
+            let initCleaned = currentScript.replace(/渲染DữLiệuGốc[\s\S]*?\/\/Hết渲染/, "");
+            
+            let injectCode = `// 渲染DữLiệuGốc\n        const savedData = ${JSON.stringify(backupData, null, 4)};\n        savedData.forEach(f => addFolder(f));\n        // Hết渲染`;
+            let newScriptHTML = initCleaned.replace("addFolder();", injectCode);
+
+            let wholeHTML = document.documentElement.outerHTML;
+            wholeHTML = wholeHTML.replace(document.querySelector('script').innerHTML, newScriptHTML);
+            
+            // Tạo file tải về tự động cho Admin tiện xử lý
+            let blob = new Blob([wholeHTML], { type: "text/html" });
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "index.html";
+            a.click();
+        }
+    </script>
+    <script>
+        // Khởi chạy mặc định ban đầu
+        addFolder();
+    </script>
+</body>
+</html>
